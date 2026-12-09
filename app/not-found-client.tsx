@@ -44,23 +44,19 @@ export default function NotFoundClient() {
           </Link>
 
           <Link
-            href="/value"
+            href="/gold"
             className="inline-flex items-center rounded-full border border-slate-700 bg-slate-900 px-4 py-2 font-medium text-slate-100 hover:bg-slate-800"
           >
-            Open Valuation Workspace
+            Gold calculator
           </Link>
 
           <Link
-            href="/items"
+            href="/prices"
             className="inline-flex items-center rounded-full border border-slate-700 bg-slate-900 px-4 py-2 font-medium text-slate-100 hover:bg-slate-800"
           >
-            My Items
+            Live prices
           </Link>
         </div>
-
-        <p className="mt-6 text-[11px] text-slate-500">
-          Tip: If this came from a saved link, try starting from the Workspace.
-        </p>
       </div>
     </main>
   );

@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 /**
  * Live spot prices (USD / troy oz) for gold, silver, platinum.
  *
- * Upstream: MetalCharts, cached for 4 hours in Next's fetch (Data) cache,
+ * Upstream: MetalCharts, cached for 6 hours in Next's fetch (Data) cache,
  * which is shared across Vercel instances. See app/lib/metalcharts.ts.
  *
  * Response shape (unchanged for clients):
@@ -20,7 +20,7 @@ export async function GET() {
     return NextResponse.json(spot, {
       status: 200,
       headers: {
-        // Extra CDN/browser layer on top of the 4h Data Cache. This only
+        // Extra CDN/browser layer on top of the 6h Data Cache. This only
         // saves function invocations; it never causes extra MetalCharts calls.
         "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
       },

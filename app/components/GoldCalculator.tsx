@@ -1,30 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdSlot from "./AdSlot";
 import MetalChartsCredit from "./MetalChartsCredit";
-import { trackEvent } from "../lib/analytics";
-
-type LockMode = "none" | "pdf" | "afterN";
 
 type GoldCalculatorProps = {
   showHeading?: boolean;
-  showSaveControls?: boolean;
-
-  // Next.js TS plugin flags function props as non-serializable.
-// We keep valuation typing elsewhere; we only loosen the prop surface here.
-onSave?: unknown;
-
-
-  lockMode?: LockMode;
-  freeValuations?: number;
-
-  /** Legacy switch (ignored for melt locking). Kept for compatibility. */
-  lockResults?: boolean;
-
-  /** Price shown in UI + sent in events */
-  pdfPriceText?: string;
 };
 
 const METAL_OPTIONS = [
@@ -129,31 +111,7 @@ function findOptionLabel(options: { label: string; value: number }[], value: num
   return hit?.label ?? null;
 }
 
-export default function GoldCalculator({
-  showHeading = false,
-  showSaveControls = false,
-  onSave,
-
-  lockMode = "none",
-  freeValuations = 1,
-
-  pdfPriceText = "$4.99",
-  lockResults = false,
-}: GoldCalculatorProps) {
-
-const onSaveFn =
-  typeof onSave === "function"
-    ? (onSave as (valuation: {
-        metal_type: string;
-        karat: number;
-        weight_gram: number;
-        spot_price: number;
-        melt_value: number;
-        notes?: string;
-      }) => void)
-    : undefined;
-
-
+export default function GoldCalculator({ showHeading = false }: GoldCalculatorProps) {
   const [metalType, setMetalType] = useState<string>("gold");
   const [karat, setKarat] = useState<number>(14);
   const [weightGrams, setWeightGrams] = useState<string>("");
@@ -161,11 +119,6 @@ const onSaveFn =
   // Spot price input remains a string. Starts empty; filled from the live feed
   // when it loads (no hardcoded fallback price).
   const [spotPrice, setSpotPrice] = useState<string>("");
-
-  const [notes, setNotes] = useState<string>("");
-
-  const [isRedirectingToCheckout, setIsRedirectingToCheckout] = useState(false);
-  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   // Inline tips toggle
   const [showWeightTips, setShowWeightTips] = useState(false);
@@ -199,16 +152,10 @@ const onSaveFn =
   const dealerHigh = meltValue * 0.9;
 
   const resultsReady = meltValue > 0;
-  const canSave = resultsReady && weightGrams !== "" && spotPrice !== "";
-  const canExportPdf = resultsReady && weightGrams !== "" && spotPrice !== "";
-
-  const showPremiumPdfPanel = lockMode === "pdf";
+  const canCopy = resultsReady && weightGrams !== "" && spotPrice !== "";
 
   // Live feed failed and the user hasn't typed a price yet
   const liveUnavailable = !spotFeed && !spotLoading && spotError !== null && spotPrice === "";
-
-  const premiumPanelRef = useRef<HTMLDivElement | null>(null);
-  const firedViewedRef = useRef<boolean>(false);
 
   // --- Live spot fetch (shared backend as PricesHub) ---
   async function fetchSpot() {
@@ -297,54 +244,9 @@ const onSaveFn =
     if (next > 0) setSpotPrice(next.toFixed(2));
   }
 
-  // Premium panel viewed tracking (unchanged behavior)
-  useEffect(() => {
-    if (!showPremiumPdfPanel) return;
-    if (!premiumPanelRef.current) return;
-
-    const el = premiumPanelRef.current;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-
-        if (entry.isIntersecting && !firedViewedRef.current) {
-          firedViewedRef.current = true;
-
-          trackEvent("valuation_unlock_viewed", {
-            placement: "gold_calc_pdf_panel",
-            product: "gold_pdf",
-            price_text: pdfPriceText,
-            lock_mode: lockMode,
-            free_valuations: freeValuations,
-            metal_type: metalType,
-          });
-        }
-      },
-      { threshold: 0.35 }
-    );
-
-    io.observe(el);
-    return () => io.disconnect();
-  }, [showPremiumPdfPanel, pdfPriceText, lockMode, freeValuations, metalType]);
-
-  function handleSave() {
-    if (!onSaveFn || !canSave) return;
-
-
-    onSaveFn({
-      metal_type: metalType,
-      karat,
-      weight_gram: Number(weightGrams),
-      spot_price: spot,
-      melt_value: Number(meltValue),
-      notes: notes.trim() || undefined,
-    });
-  }
-
-  function handleCopy() {
-    if (!canSave) return;
+  // Copy a plain-text summary to the clipboard (client-side only; nothing is saved).
+  async function handleCopy() {
+    if (!canCopy) return;
 
     const purityText =
       metalType === "gold"
@@ -358,114 +260,13 @@ ${titleCase(metalType)} Valuation — ${purityText}, ${weightGrams}g
 Melt value: ${formatMoney(meltValue)}
 Dealer offer (85–90%): ${formatMoney(dealerLow)} – ${formatMoney(dealerHigh)}
 Spot price used: ${spotPretty}
-Notes: ${notes || "None"}
 `.trim();
 
-    navigator.clipboard.writeText(text);
-    alert("Valuation copied to clipboard!");
-  }
-
-  async function handleCheckoutStart() {
-    if (!canExportPdf || isRedirectingToCheckout) return;
-
-    setIsRedirectingToCheckout(true);
-
-    trackEvent("valuation_checkout_started", {
-      placement: "gold_calc_pdf_panel",
-      product: "gold_pdf",
-      price_text: pdfPriceText,
-      metal_type: metalType,
-      karat,
-      weight_grams: Number(weightGrams || 0),
-      spot_price: spot || 0,
-      melt_value: Number(meltValue || 0),
-    });
-
-    const payload = {
-      metalType,
-      karat,
-      weightGrams: weightGrams || "",
-      spotPrice: spotPrice || "",
-      meltValue: resultsReady ? formatMoney(meltValue) : "—",
-      dealerLow: resultsReady ? formatMoney(dealerLow) : "—",
-      dealerHigh: resultsReady ? formatMoney(dealerHigh) : "—",
-      notes: notes || "",
-      createdAtISO: new Date().toISOString(),
-      spotSource: spotMode === "live" ? "live_spot_feed" : "manual_override",
-    };
-
     try {
-      sessionStorage.setItem("mm_last_valuation_payload", JSON.stringify(payload));
+      await navigator.clipboard.writeText(text);
+      alert("Valuation copied to clipboard!");
     } catch {
-      // ignore storage errors
-    }
-
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "gold",
-          payload,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data?.url) {
-        throw new Error("Checkout session failed");
-      }
-
-      window.location.href = data.url;
-    } catch (e) {
-      console.error(e);
-      alert("Unable to start checkout. Please try again.");
-      setIsRedirectingToCheckout(false);
-    }
-  }
-
-  async function handleDownloadPdf() {
-    if (!canExportPdf || isGeneratingPdf) return;
-
-    setIsGeneratingPdf(true);
-
-    try {
-      const payload = {
-        metalType,
-        karat,
-        weightGrams: weightGrams || "",
-        spotPrice: spotPrice || "",
-        meltValue: resultsReady ? formatMoney(meltValue) : "—",
-        dealerLow: resultsReady ? formatMoney(dealerLow) : "—",
-        dealerHigh: resultsReady ? formatMoney(dealerHigh) : "—",
-        notes: notes || "",
-        createdAtISO: new Date().toISOString(),
-      };
-
-      const res = await fetch("/api/pdf/valuation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) throw new Error(`PDF request failed: ${res.status}`);
-
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "marketmint-valuation.pdf";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-
-      window.URL.revokeObjectURL(url);
-    } catch (e) {
-      console.error(e);
-      alert("Could not generate the PDF. Please try again.");
-    } finally {
-      setIsGeneratingPdf(false);
+      alert("Couldn't copy automatically. Please select and copy the values manually.");
     }
   }
 
@@ -738,33 +539,20 @@ Notes: ${notes || "None"}
                 Compare prices by purity →
               </Link>
 
-              <Link
-                href="/offers"
-                className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-900"
+              <button
+                type="button"
+                onClick={handleCopy}
+                disabled={!canCopy}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                  canCopy
+                    ? "border-slate-700 bg-slate-950 text-slate-200 hover:bg-slate-900"
+                    : "border-slate-800 bg-slate-950/40 text-slate-600 cursor-not-allowed"
+                }`}
               >
-                Track offers →
-              </Link>
-
-              {showPremiumPdfPanel ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = document.getElementById("mm_pdf_panel");
-                    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                  className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/15"
-                >
-                  Export PDF →
-                </button>
-              ) : null}
+                Copy valuation
+              </button>
             </div>
           </div>
-
-          {lockResults ? (
-            <p className="mt-3 text-[11px] text-slate-500">
-              Note: lockResults is enabled, but melt value is intentionally not locked (PDF export is the paid feature).
-            </p>
-          ) : null}
         </div>
       </div>
 
@@ -774,143 +562,6 @@ Notes: ${notes || "None"}
           <AdSlot placement="gold_calc_mid" />
         </div>
       ) : null}
-
-      {/* PREMIUM PDF */}
-      {showPremiumPdfPanel && (
-        <div
-          id="mm_pdf_panel"
-          ref={premiumPanelRef}
-          className="rounded-2xl border border-emerald-500/20 bg-slate-950/40 p-5 shadow-sm"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                Export a timestamped PDF valuation
-              </p>
-              <h3 className="text-lg font-semibold text-slate-50">Download a PDF valuation</h3>
-              <p className="text-sm text-slate-300 leading-relaxed">Clean, shareable summary for your records or sending to a jeweler/buyer.</p>
-            </div>
-
-            <div className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-200">
-              {pdfPriceText}
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
-              <p className="text-xs font-semibold text-slate-200">What’s inside</p>
-              <ul className="mt-2 space-y-2 text-sm text-slate-300">
-                <li className="flex gap-2">
-                  <span className="mt-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Melt value + dealer band</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Inputs used (metal, purity, grams, spot)</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Timestamped valuation for documentation</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
-              <p className="text-xs font-semibold text-slate-200">Why it helps</p>
-              <ul className="mt-2 space-y-2 text-sm text-slate-300">
-                <li className="flex gap-2">
-                  <span className="mt-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Share with buyers without screenshots</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Keep records for multiple items</span>
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>More export formats later (Pro)</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-            <button
-              type="button"
-              onClick={handleCheckoutStart}
-              disabled={!canExportPdf || isRedirectingToCheckout}
-              className="inline-flex items-center justify-center rounded-full bg-emerald-600/90 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
-            >
-              {isRedirectingToCheckout
-                ? "Redirecting to secure checkout…"
-                : !canExportPdf
-                ? "Enter weight to generate PDF"
-                : "Get Professional PDF Valuation ($4.99)"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById("pro-waitlist");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-              className="inline-flex items-center justify-center rounded-full border border-emerald-500/40 bg-slate-950 px-4 py-2 text-sm font-medium text-emerald-200 hover:bg-slate-900"
-            >
-              Learn more
-            </button>
-          </div>
-
-          <p className="mt-2 text-[12px] text-slate-400 leading-relaxed">One-time purchase • Instant download • No account required</p>
-        </div>
-      )}
-
-      {/* SAVE CONTROLS (moved below Ad + PDF so monetization is seen first) */}
-      {showSaveControls && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-950/30 p-4">
-          <p className="text-[12px] text-slate-400 leading-relaxed">
-            Save valuations to your workspace so you can compare offers later.
-          </p>
-
-          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-slate-300 uppercase tracking-wide">
-                Notes (optional)
-              </label>
-              <input
-                type="text"
-                className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-                placeholder="e.g. Mom’s necklace"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!canSave}
-              className={`inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-semibold transition ${
-                canSave ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400" : "bg-slate-800 text-slate-500 cursor-not-allowed"
-              }`}
-            >
-              Save valuation
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopy}
-              disabled={!canSave}
-              className={`inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-semibold transition ${
-                canSave
-                  ? "border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
-                  : "border border-slate-800 bg-slate-900/40 text-slate-600 cursor-not-allowed"
-              }`}
-            >
-              Copy valuation
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

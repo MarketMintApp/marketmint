@@ -1,13 +1,11 @@
 // app/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
-import ProWaitlistForm from "./components/ProWaitlistForm";
-import HomeCtas from "./components/HomeCtas";
 import MetalChartsCredit from "./components/MetalChartsCredit";
 import { getSpotOrNull } from "./lib/metalcharts";
 
 // Re-render the page at most every 5 minutes. Prices come from the shared
-// 4-hour MetalCharts cache, so this never adds upstream API calls.
+// 6-hour MetalCharts cache, so this never adds upstream API calls.
 export const revalidate = 300;
 
 export const metadata: Metadata = {
@@ -131,9 +129,7 @@ export default async function HomePage() {
                   <p className="mt-1 text-lg font-semibold text-white">
                     {snapshot.gold != null ? `$${formatMoney(snapshot.gold, 2)}` : "—"}
                   </p>
-                  <p className="mt-1 text-xs text-white/50">
-                    Live prices in Prices hub
-                  </p>
+                  <p className="mt-1 text-xs text-white/50">USD per troy oz (spot)</p>
                 </div>
 
                 <div className="rounded-xl border border-white/10 bg-slate-950/40 p-3">
@@ -143,11 +139,8 @@ export default async function HomePage() {
                       ? `$${formatMoney(snapshot.silver, 2)}`
                       : "—"}
                   </p>
-                  <p className="mt-1 text-xs text-white/50">
-                    Live prices in Prices hub
-                  </p>
+                  <p className="mt-1 text-xs text-white/50">USD per troy oz (spot)</p>
                 </div>
-
               </div>
 
               {snapshot.gold == null && snapshot.silver == null ? (
@@ -159,9 +152,8 @@ export default async function HomePage() {
               <MetalChartsCredit className="mt-3" />
             </section>
 
-            {/* Primary CTA row (keeps your existing CTAs) */}
+            {/* Primary CTA row */}
             <div className="mt-5 space-y-2">
-              <HomeCtas placement="home_final" />
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/gold"
@@ -176,18 +168,9 @@ export default async function HomePage() {
                 >
                   Live prices by purity
                 </Link>
-
-                <Link
-                  href="/login"
-                  className="inline-flex items-center text-sm font-medium text-slate-300 hover:text-white"
-                >
-                  Create account
-                </Link>
               </div>
 
-              <p className="text-xs text-slate-500">
-                No credit card. You can use the calculator without signing up.
-              </p>
+              <p className="text-xs text-slate-500">Free to use. No sign-up needed.</p>
             </div>
 
             {/* Benefit chips */}
@@ -202,7 +185,7 @@ export default async function HomePage() {
               </span>
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-slate-900/40 px-3 py-1">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                Offer tracking (optional)
+                Gold, silver &amp; platinum
               </span>
             </div>
           </div>
@@ -230,13 +213,6 @@ export default async function HomePage() {
                 href="/prices"
                 cta="View the prices hub"
                 badge="Popular"
-              />
-              <OutcomeCard
-                title="Track offers before you sell"
-                description="Preview how offer tracking works. Helpful for small resellers comparing multiple buyers."
-                href="/offers"
-                cta="Explore the offers demo"
-                badge="Demo"
               />
             </div>
           </div>
@@ -272,31 +248,9 @@ export default async function HomePage() {
             </p>
             <h3 className="mt-2 text-base font-semibold">Compare before you sell</h3>
             <p className="mt-2 text-sm leading-6 text-slate-300">
-              Use the prices hub for reference, then track real offers so you
-              can quickly spot low quotes.
+              Get quotes from a few buyers and compare each one to your melt
+              value, so you can quickly spot low offers.
             </p>
-          </div>
-        </section>
-
-        {/* WAITLIST / PRO */}
-        <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/20 p-6">
-          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
-                Optional
-              </p>
-              <h2 className="mt-2 text-xl font-semibold tracking-tight">
-                Want the “seller workflow” later?
-              </h2>
-              <p className="mt-1 text-sm text-slate-300">
-                Join the Pro waitlist if you want multi-item tracking, exports, and more.
-              </p>
-            </div>
-            <div className="text-xs text-slate-500">Calculator stays free.</div>
-          </div>
-
-          <div className="mt-5">
-            <ProWaitlistForm />
           </div>
         </section>
 

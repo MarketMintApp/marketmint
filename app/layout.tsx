@@ -23,11 +23,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "MarketMint — Gold melt value calculator + offer tracking",
+    default: "MarketMint — Gold melt value calculator + live metal prices",
     template: "%s — MarketMint",
   },
   description:
-    "Know your gold’s real melt value and track offers from jewelers, pawn shops, and private buyers. Spot lowball offers instantly before you sell.",
+    "Know your gold’s real melt value with live gold, silver, and platinum spot prices. Spot lowball offers before you sell.",
   applicationName: "MarketMint",
   authors: [{ name: "MarketMint" }],
   creator: "MarketMint",
@@ -52,12 +52,12 @@ export const metadata: Metadata = {
     siteName: "MarketMint",
     title: "MarketMint — Know your melt value. Spot lowball offers instantly.",
     description:
-      "Estimate gold melt value in seconds, then track real buyer offers so you know who’s paying fair value.",
+      "Estimate gold melt value in seconds using live spot prices, so you know what a fair offer looks like.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "MarketMint — Gold melt value + offer tracking",
-    description: "Instant melt values and offer tracking so you don’t sell blind.",
+    title: "MarketMint — Gold melt value + live metal prices",
+    description: "Instant melt values from live spot prices, so you don’t sell blind.",
   },
   icons: {
     icon: "/favicon.ico",

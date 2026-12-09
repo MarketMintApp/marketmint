@@ -79,7 +79,7 @@ export default function PricesHub() {
 
       // No `cache: "no-store"`: browsers turn it into `Cache-Control: no-cache`,
       // which makes `next dev` bypass the fetch cache and spend a MetalCharts call.
-      // Prices only change every 4h (server cache), so the 60s browser cache is fine.
+      // Prices only change every 6h (server cache), so the 60s browser cache is fine.
       const res = await fetch("/api/spot");
       if (!res.ok) throw new Error(`Spot endpoint failed (${res.status})`);
 
@@ -312,7 +312,7 @@ export default function PricesHub() {
             "[&_option]:bg-slate-900 [&_option]:text-slate-100",
           ].join(" ")}
         >
-          <GoldCalculator showHeading={false} showSaveControls={false} lockMode="none" />
+          <GoldCalculator showHeading={false} />
         </div>
       </section>
 

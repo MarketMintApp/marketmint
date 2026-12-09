@@ -16,13 +16,13 @@ const METALCHARTS_URL =
 
 /**
  * Free plan = 200 requests/month. One request covers all three metals, and
- * Next's fetch (Data) cache keeps the response for 4 hours. On Vercel that
- * cache is shared by every instance, so this is at most ~6 upstream calls a
- * day (~186/month) per environment. Every caller (/api/spot,
- * /api/market-snapshot, the homepage) goes through this one fetch, so they
- * all share that single cache entry.
+ * Next's fetch (Data) cache keeps the response for 6 hours. On Vercel that
+ * cache is shared by every instance, so this is at most ~4 upstream calls a
+ * day (~124/month) per environment, leaving headroom for builds, previews and
+ * local dev. Every caller (/api/spot, /api/market-snapshot, the homepage) goes
+ * through this one fetch, so they all share that single cache entry.
  */
-const REVALIDATE_SECONDS = 4 * 60 * 60; // 14400
+const REVALIDATE_SECONDS = 6 * 60 * 60; // 21600
 
 /**
  * Next only caches 200 responses. When nothing is cached yet and MetalCharts
