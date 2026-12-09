@@ -59,6 +59,10 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
   },
+  // Google Search Console ownership verification
+  verification: {
+    google: "r8eLaOY53buF7y41Uid1rtkTsUnCjfTZihpIQZYp3vo",
+  },
 };
 
 export const viewport: Viewport = {
