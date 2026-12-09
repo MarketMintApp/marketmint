@@ -1,10 +1,9 @@
 // app/sitemap.ts
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "./lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "http://localhost:3000";
+  const base = SITE_URL;
 
   // Keep this tight + intentional. Add more routes as you publish content pages.
   const routes: Array<{ path: string; priority?: number; changeFreq?: MetadataRoute.Sitemap[number]["changeFrequency"] }> =

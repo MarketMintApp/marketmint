@@ -2,6 +2,7 @@
 import Link from "next/link";
 import PricesHub from "./PricesHub";
 import type { Metadata } from "next";
+import { getSpotForPage } from "../lib/metalcharts";
 
 const TITLE = "Gold Price Today (Per Gram & Karat) + Silver & Platinum Spot | MarketMint";
 const DESCRIPTION =
@@ -83,7 +84,9 @@ function PricesFaqSchema() {
   );
 }
 
-export default function PricesPage() {
+export default async function PricesPage() {
+  const spot = await getSpotForPage();
+
   return (
     <main className="min-h-screen bg-slate-950 text-slate-50">
       <PricesFaqSchema />
@@ -157,7 +160,7 @@ export default function PricesPage() {
         </section>
 
         {/* CONTENT */}
-        <PricesHub />
+        <PricesHub initialSpot={spot} />
       </div>
     </main>
   );

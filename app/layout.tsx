@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import AppHeader from "./components/AppHeader";
 import AnalyticsProvider from "./components/AnalyticsProvider";
+import { SITE_URL } from "./lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,11 +18,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// NOTE: Set NEXT_PUBLIC_SITE_URL in env for production
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
+// Canonical and og:url are intentionally NOT set here: every page sets its own.
+// (A layout-level canonical "/" was inherited by pages that didn't override it,
+// which told search engines /privacy, /terms and /disclaimer were the homepage.)
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "MarketMint — Gold melt value calculator + live metal prices",
     template: "%s — MarketMint",
@@ -43,12 +44,8 @@ export const metadata: Metadata = {
     "jewelry valuation",
     "gold selling tool",
   ],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
-    url: "/",
     siteName: "MarketMint",
     title: "MarketMint — Know your melt value. Spot lowball offers instantly.",
     description:

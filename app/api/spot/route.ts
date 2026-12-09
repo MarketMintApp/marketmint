@@ -20,9 +20,11 @@ export async function GET() {
     return NextResponse.json(spot, {
       status: 200,
       headers: {
-        // Extra CDN/browser layer on top of the 6h Data Cache. This only
-        // saves function invocations; it never causes extra MetalCharts calls.
-        "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+        // No CDN/browser copy: a second cache layer here expired on its own
+        // schedule and could serve a different snapshot than the pages
+        // (seen live: X-Vercel-Cache STALE, Age 516s). The 6h fetch cache in
+        // fetchSpot() is the only cache, so MetalCharts calls are unchanged.
+        "Cache-Control": "no-store",
       },
     });
   } catch (err) {

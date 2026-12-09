@@ -4,9 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdSlot from "./AdSlot";
 import MetalChartsCredit from "./MetalChartsCredit";
+import { formatUpdatedAt } from "../lib/formatUpdatedAt";
 
 type GoldCalculatorProps = {
   showHeading?: boolean;
+  /** Server-rendered live prices (from getSpotForPage), so every page shows the same snapshot. */
+  initialSpot?: SpotResponse | null;
 };
 
 const METAL_OPTIONS = [
@@ -111,21 +114,22 @@ function findOptionLabel(options: { label: string; value: number }[], value: num
   return hit?.label ?? null;
 }
 
-export default function GoldCalculator({ showHeading = false }: GoldCalculatorProps) {
+export default function GoldCalculator({ showHeading = false, initialSpot = null }: GoldCalculatorProps) {
   const [metalType, setMetalType] = useState<string>("gold");
   const [karat, setKarat] = useState<number>(14);
   const [weightGrams, setWeightGrams] = useState<string>("");
 
-  // Spot price input remains a string. Starts empty; filled from the live feed
-  // when it loads (no hardcoded fallback price).
-  const [spotPrice, setSpotPrice] = useState<string>("");
+  // Spot price input remains a string. Starts from the server-rendered live
+  // price when there is one, otherwise empty (no hardcoded fallback price).
+  const [spotPrice, setSpotPrice] = useState<string>(initialSpot ? initialSpot.gold.toFixed(2) : "");
 
   // Inline tips toggle
   const [showWeightTips, setShowWeightTips] = useState(false);
 
-  // Live spot wiring (from /api/spot)
-  const [spotFeed, setSpotFeed] = useState<SpotResponse | null>(null);
-  const [spotLoading, setSpotLoading] = useState(false);
+  // Live spot: the server-rendered snapshot (same one every page shows);
+  // /api/spot is only fetched if the server couldn't provide it, or on Retry.
+  const [spotFeed, setSpotFeed] = useState<SpotResponse | null>(initialSpot);
+  const [spotLoading, setSpotLoading] = useState(!initialSpot);
   const [spotError, setSpotError] = useState<string | null>(null);
 
   // Spot mode: live (auto-updates) vs manual override
@@ -163,8 +167,9 @@ export default function GoldCalculator({ showHeading = false }: GoldCalculatorPr
       setSpotLoading(true);
       setSpotError(null);
 
-      // No `cache: "no-store"`: browsers turn it into `Cache-Control: no-cache`,
+      // No `cache: "no-store"` here: browsers turn it into `Cache-Control: no-cache`,
       // which makes `next dev` bypass the fetch cache and spend a MetalCharts call.
+      // (The response itself is no-store, so nothing stale is kept in the browser.)
       const res = await fetch("/api/spot");
       if (!res.ok) throw new Error(`Spot endpoint failed (${res.status})`);
 
@@ -192,9 +197,9 @@ export default function GoldCalculator({ showHeading = false }: GoldCalculatorPr
     }
   }
 
-  // Fetch once on mount
+  // Fetch on mount only if the server didn't provide prices
   useEffect(() => {
-    fetchSpot();
+    if (!initialSpot) fetchSpot();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -276,12 +281,8 @@ Spot price used: ${spotPretty}
   const effectivePerGram = pricePerGram * purity;
   const purityAdjustedOz = effectivePerGram * GRAMS_PER_TROY_OUNCE;
 
-  const liveUpdatedPretty = useMemo(() => {
-    if (!spotFeed?.updatedAt) return null;
-    const d = new Date(spotFeed.updatedAt);
-    if (Number.isNaN(d.getTime())) return null;
-    return d.toLocaleString();
-  }, [spotFeed?.updatedAt]);
+  // Same output on server and client (fixed time zone), so no hydration mismatch
+  const liveUpdatedPretty = useMemo(() => formatUpdatedAt(spotFeed?.updatedAt), [spotFeed?.updatedAt]);
 
   const selectedPurityLabel = useMemo(() => {
     const label = findOptionLabel(purityOptions, karat);
@@ -528,7 +529,8 @@ Spot price used: ${spotPretty}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <div className="text-[12px] text-slate-400">
-              Tip: changing purity updates the **purity-adjusted** numbers (spot stays the same market reference).
+              Tip: changing purity updates the <span className="font-semibold text-slate-200">purity-adjusted</span>{" "}
+              numbers (spot stays the same market reference).
             </div>
 
             <div className="flex flex-wrap gap-2">

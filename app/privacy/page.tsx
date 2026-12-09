@@ -1,5 +1,19 @@
-export const metadata = {
+import type { Metadata } from "next";
+
+const DESCRIPTION =
+  "How MarketMint handles information: what we collect, how cookies, analytics, and advertising are used, how long data is kept, and your choices.";
+
+export const metadata: Metadata = {
   title: "Privacy Policy",
+  description: DESCRIPTION,
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    siteName: "MarketMint",
+    title: "Privacy Policy — MarketMint",
+    description: DESCRIPTION,
+    url: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {

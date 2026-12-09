@@ -1,5 +1,7 @@
 // app/lib/metalcharts.ts
-// SERVER-ONLY: reads METALCHARTS_API_KEY. Never import this from a "use client" file.
+// SERVER-ONLY: reads METALCHARTS_API_KEY. Never import this from a "use client" file
+// (`import type` is fine: it is erased at build time).
+import { connection } from "next/server";
 
 export type Spot = {
   base: "USD";
@@ -109,6 +111,21 @@ export async function fetchSpot(): Promise<Spot> {
     lastFailureAtMs = Date.now();
     throw err;
   }
+}
+
+/**
+ * THE way pages get prices (single source of truth).
+ *
+ * `connection()` makes the calling page render per request instead of being
+ * saved as static/ISR HTML. Every page then reads the same 6-hour fetch-cache
+ * entry at request time, so /, /gold and /prices always show the same snapshot.
+ * Before, the homepage's ISR HTML and the CDN-cached /api/spot each held their
+ * own copy and expired on different schedules, so they could disagree.
+ * MetalCharts calls are unchanged: still one per 6-hour cache window.
+ */
+export async function getSpotForPage(): Promise<Spot | null> {
+  await connection();
+  return getSpotOrNull();
 }
 
 /** Same as fetchSpot, but returns null instead of throwing. */

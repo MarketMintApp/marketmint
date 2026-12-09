@@ -5,6 +5,7 @@ import Link from "next/link";
 import GoldCalculator from "../components/GoldCalculator";
 import AdSlot from "../components/AdSlot";
 import MetalChartsCredit from "../components/MetalChartsCredit";
+import { formatUpdatedAt } from "../lib/formatUpdatedAt";
 
 type MetalKey = "gold" | "silver" | "platinum";
 const GRAMS_PER_TROY_OUNCE = 31.1035;
@@ -64,9 +65,11 @@ function pricePerGram(spotPrice: number, purity: number) {
   return (spotPrice / GRAMS_PER_TROY_OUNCE) * purity;
 }
 
-export default function PricesHub() {
-  const [spot, setSpot] = useState<SpotResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function PricesHub({ initialSpot = null }: { initialSpot?: SpotResponse | null }) {
+  // Starts from the server-rendered snapshot (the same one every page shows);
+  // /api/spot is only fetched if the server couldn't provide it, or on Refresh.
+  const [spot, setSpot] = useState<SpotResponse | null>(initialSpot);
+  const [loading, setLoading] = useState(!initialSpot);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,9 +80,9 @@ export default function PricesHub() {
 
       setError(null);
 
-      // No `cache: "no-store"`: browsers turn it into `Cache-Control: no-cache`,
+      // No `cache: "no-store"` here: browsers turn it into `Cache-Control: no-cache`,
       // which makes `next dev` bypass the fetch cache and spend a MetalCharts call.
-      // Prices only change every 6h (server cache), so the 60s browser cache is fine.
+      // (The response itself is no-store, so nothing stale is kept in the browser.)
       const res = await fetch("/api/spot");
       if (!res.ok) throw new Error(`Spot endpoint failed (${res.status})`);
 
@@ -108,16 +111,12 @@ export default function PricesHub() {
   }
 
   useEffect(() => {
-    fetchSpot(false);
+    if (!initialSpot) fetchSpot(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const lastUpdatedPretty = useMemo(() => {
-    if (!spot?.updatedAt) return "—";
-    const d = new Date(spot.updatedAt);
-    if (Number.isNaN(d.getTime())) return "—";
-    return d.toLocaleString();
-  }, [spot?.updatedAt]);
+  // Same output on server and client (fixed time zone), so no hydration mismatch
+  const lastUpdatedPretty = useMemo(() => formatUpdatedAt(spot?.updatedAt) ?? "—", [spot?.updatedAt]);
 
   const spotMap = useMemo(() => {
     return {
@@ -312,7 +311,7 @@ export default function PricesHub() {
             "[&_option]:bg-slate-900 [&_option]:text-slate-100",
           ].join(" ")}
         >
-          <GoldCalculator showHeading={false} />
+          <GoldCalculator showHeading={false} initialSpot={initialSpot} />
         </div>
       </section>
 

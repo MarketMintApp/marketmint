@@ -1,5 +1,19 @@
-export const metadata = {
+import type { Metadata } from "next";
+
+const DESCRIPTION =
+  "MarketMint’s melt values and metal prices are informational estimates, not offers or professional advice. Real buyer offers may differ.";
+
+export const metadata: Metadata = {
   title: "Disclaimer",
+  description: DESCRIPTION,
+  alternates: { canonical: "/disclaimer" },
+  openGraph: {
+    type: "website",
+    siteName: "MarketMint",
+    title: "Disclaimer — MarketMint",
+    description: DESCRIPTION,
+    url: "/disclaimer",
+  },
 };
 
 export default function DisclaimerPage() {

@@ -4,6 +4,8 @@ import Link from "next/link";
 
 import GoldCalculator from "../components/GoldCalculator";
 import { AnimatedDisclosure } from "../components/AnimatedDisclosure";
+import { getSpotForPage } from "../lib/metalcharts";
+import { SITE_URL } from "../lib/site";
 
 const TITLE = "Gold Melt Value Calculator (by Karat & Weight) | MarketMint";
 const DESCRIPTION =
@@ -80,11 +82,11 @@ function GoldStructuredData() {
     "@type": "WebPage",
     name: TITLE,
     description: DESCRIPTION,
-    url: "https://marketmintapp.com/gold",
+    url: `${SITE_URL}/gold`,
     isPartOf: {
       "@type": "WebSite",
       name: "MarketMint",
-      url: "https://marketmintapp.com",
+      url: SITE_URL,
     },
   };
 
@@ -102,7 +104,9 @@ function GoldStructuredData() {
   );
 }
 
-export default function GoldCalculatorPage() {
+export default async function GoldCalculatorPage() {
+  const spot = await getSpotForPage();
+
   return (
     <>
       {/* Structured data (WebPage + FAQ) */}
@@ -136,7 +140,7 @@ export default function GoldCalculatorPage() {
 
           {/* CALCULATOR CARD */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3">
-            <GoldCalculator />
+            <GoldCalculator initialSpot={spot} />
           </section>
 
           {/* EDUCATION BLOCK */}

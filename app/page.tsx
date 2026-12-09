@@ -2,11 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import MetalChartsCredit from "./components/MetalChartsCredit";
-import { getSpotOrNull } from "./lib/metalcharts";
-
-// Re-render the page at most every 5 minutes. Prices come from the shared
-// 6-hour MetalCharts cache, so this never adds upstream API calls.
-export const revalidate = 300;
+import { getSpotForPage } from "./lib/metalcharts";
 
 export const metadata: Metadata = {
   title: "Gold Melt Value Calculator | How Much Is My Gold Worth? | MarketMint",
@@ -73,9 +69,9 @@ function OutcomeCard({
   );
 }
 
-// Reads the cached MetalCharts data directly (no HTTP round-trip to our own API).
+// Same request-time snapshot as /gold and /prices (see getSpotForPage).
 async function getMarketSnapshot(): Promise<MarketSnapshot> {
-  const spot = await getSpotOrNull();
+  const spot = await getSpotForPage();
   return { gold: spot?.gold ?? null, silver: spot?.silver ?? null };
 }
 

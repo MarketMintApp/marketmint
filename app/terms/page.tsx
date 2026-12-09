@@ -1,5 +1,19 @@
-export const metadata = {
+import type { Metadata } from "next";
+
+const DESCRIPTION =
+  "The terms for using MarketMint’s gold melt value calculator and live metal prices, including acceptable use, estimates, ads, and limitation of liability.";
+
+export const metadata: Metadata = {
   title: "Terms of Service",
+  description: DESCRIPTION,
+  alternates: { canonical: "/terms" },
+  openGraph: {
+    type: "website",
+    siteName: "MarketMint",
+    title: "Terms of Service — MarketMint",
+    description: DESCRIPTION,
+    url: "/terms",
+  },
 };
 
 export default function TermsPage() {
