@@ -41,6 +41,9 @@ export default function AppHeader() {
           <Link href="/prices" className={navClass("/prices")}>
             Prices
           </Link>
+          <Link href="/guides" className={navClass("/guides")}>
+            Guides
+          </Link>
         </nav>
       </div>
     </header>

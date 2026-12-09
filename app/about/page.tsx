@@ -50,7 +50,7 @@ export default function AboutPage() {
             pure.
           </li>
           <li>
-            We also show a typical dealer range of 85–90% of melt value, because buyers pay less
+            We also show a typical dealer range of 75–90% of melt value, because buyers pay less
             than melt to cover testing, refining, and margin.
           </li>
         </ul>

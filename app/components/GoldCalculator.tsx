@@ -152,7 +152,7 @@ export default function GoldCalculator({ showHeading = false, initialSpot = null
   const meltValue = calculateMeltValue(karat, Number(weightGrams), spot);
 
   // Dealer offer band (existing behavior)
-  const dealerLow = meltValue * 0.85;
+  const dealerLow = meltValue * 0.75;
   const dealerHigh = meltValue * 0.9;
 
   const resultsReady = meltValue > 0;
@@ -263,7 +263,7 @@ export default function GoldCalculator({ showHeading = false, initialSpot = null
     const text = `
 ${titleCase(metalType)} Valuation — ${purityText}, ${weightGrams}g
 Melt value: ${formatMoney(meltValue)}
-Dealer offer (85–90%): ${formatMoney(dealerLow)} – ${formatMoney(dealerHigh)}
+Dealer offer (75–90%): ${formatMoney(dealerLow)} – ${formatMoney(dealerHigh)}
 Spot price used: ${spotPretty}
 `.trim();
 
@@ -455,7 +455,7 @@ Spot price used: ${spotPretty}
 
           {resultsReady && (
             <p className="mt-2 text-[13px] text-emerald-200">
-              Typical dealer offer (~85–90% of melt):{" "}
+              Typical buyer offer (~75–90% of melt):{" "}
               <span className="font-semibold text-emerald-100">
                 {formatMoney(dealerLow)} – {formatMoney(dealerHigh)}
               </span>
