@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import GoldCalculator from "../components/GoldCalculator";
 import AdSlot from "../components/AdSlot";
+import MetalChartsCredit from "../components/MetalChartsCredit";
 
 type MetalKey = "gold" | "silver" | "platinum";
 const GRAMS_PER_TROY_OUNCE = 31.1035;
@@ -15,7 +16,7 @@ type SpotResponse = {
   silver: number;
   platinum: number;
   updatedAt: string; // ISO timestamp
-  source: string; // e.g. "stooq"
+  source: string; // e.g. "metalcharts"
 };
 
 type PurityRow = {
@@ -76,7 +77,10 @@ export default function PricesHub() {
 
       setError(null);
 
-      const res = await fetch("/api/spot", { cache: "no-store" });
+      // No `cache: "no-store"`: browsers turn it into `Cache-Control: no-cache`,
+      // which makes `next dev` bypass the fetch cache and spend a MetalCharts call.
+      // Prices only change every 4h (server cache), so the 60s browser cache is fine.
+      const res = await fetch("/api/spot");
       if (!res.ok) throw new Error(`Spot endpoint failed (${res.status})`);
 
       const data = (await res.json()) as SpotResponse;
@@ -203,6 +207,8 @@ export default function PricesHub() {
             </div>
           ))}
         </div>
+
+        <MetalChartsCredit className="mt-3" />
 
         {error ? (
           <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-100">

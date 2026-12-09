@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import AdSlot from "./AdSlot";
+import MetalChartsCredit from "./MetalChartsCredit";
 import { trackEvent } from "../lib/analytics";
 
 type LockMode = "none" | "pdf" | "afterN";
@@ -157,8 +158,9 @@ const onSaveFn =
   const [karat, setKarat] = useState<number>(14);
   const [weightGrams, setWeightGrams] = useState<string>("");
 
-  // Spot price input remains a string (same as before)
-  const [spotPrice, setSpotPrice] = useState<string>("2400");
+  // Spot price input remains a string. Starts empty; filled from the live feed
+  // when it loads (no hardcoded fallback price).
+  const [spotPrice, setSpotPrice] = useState<string>("");
 
   const [notes, setNotes] = useState<string>("");
 
@@ -179,7 +181,18 @@ const onSaveFn =
   const purityOptions = useMemo(() => getPurityOptions(metalType), [metalType]);
   const purityLabel = metalType === "gold" ? "Karat" : "Purity";
 
-  const meltValue = calculateMeltValue(karat, Number(weightGrams), Number(spotPrice));
+  // Unrounded live price for the selected metal (0 until the feed loads)
+  const liveSpot = spotFeed
+    ? ({ gold: spotFeed.gold, silver: spotFeed.silver, platinum: spotFeed.platinum } as Record<string, number>)[
+        metalType
+      ] ?? 0
+    : 0;
+
+  // Price used for ALL math: the unrounded live price in live mode (the input
+  // only displays it to the cent), otherwise exactly what the user typed.
+  const spot = spotMode === "live" && liveSpot > 0 ? liveSpot : Number(spotPrice);
+
+  const meltValue = calculateMeltValue(karat, Number(weightGrams), spot);
 
   // Dealer offer band (existing behavior)
   const dealerLow = meltValue * 0.85;
@@ -191,6 +204,9 @@ const onSaveFn =
 
   const showPremiumPdfPanel = lockMode === "pdf";
 
+  // Live feed failed and the user hasn't typed a price yet
+  const liveUnavailable = !spotFeed && !spotLoading && spotError !== null && spotPrice === "";
+
   const premiumPanelRef = useRef<HTMLDivElement | null>(null);
   const firedViewedRef = useRef<boolean>(false);
 
@@ -200,7 +216,9 @@ const onSaveFn =
       setSpotLoading(true);
       setSpotError(null);
 
-      const res = await fetch("/api/spot", { cache: "no-store" });
+      // No `cache: "no-store"`: browsers turn it into `Cache-Control: no-cache`,
+      // which makes `next dev` bypass the fetch cache and spend a MetalCharts call.
+      const res = await fetch("/api/spot");
       if (!res.ok) throw new Error(`Spot endpoint failed (${res.status})`);
 
       const data = (await res.json()) as SpotResponse;
@@ -256,7 +274,7 @@ const onSaveFn =
 
     const next = map[metalType] ?? 0;
     if (next > 0) {
-      setSpotPrice(String(Math.round(next)));
+      setSpotPrice(next.toFixed(2)); // display to the cent; math uses `spot` (unrounded)
     }
   }, [metalType, spotFeed, spotMode]);
 
@@ -276,7 +294,7 @@ const onSaveFn =
       platinum: spotFeed.platinum,
     };
     const next = map[metalType] ?? 0;
-    if (next > 0) setSpotPrice(String(Math.round(next)));
+    if (next > 0) setSpotPrice(next.toFixed(2));
   }
 
   // Premium panel viewed tracking (unchanged behavior)
@@ -319,7 +337,7 @@ const onSaveFn =
       metal_type: metalType,
       karat,
       weight_gram: Number(weightGrams),
-      spot_price: Number(spotPrice),
+      spot_price: spot,
       melt_value: Number(meltValue),
       notes: notes.trim() || undefined,
     });
@@ -333,8 +351,7 @@ const onSaveFn =
         ? `${karat}K`
         : findOptionLabel(purityOptions, karat) ?? `${(karat / 24).toFixed(3)} purity`;
 
-    const spotNum = Number(spotPrice);
-    const spotPretty = Number.isFinite(spotNum) ? formatCurrencyInt(spotNum) : `$${spotPrice}`;
+    const spotPretty = Number.isFinite(spot) && spot > 0 ? formatMoney(spot) : `$${spotPrice}`;
 
     const text = `
 ${titleCase(metalType)} Valuation — ${purityText}, ${weightGrams}g
@@ -360,7 +377,7 @@ Notes: ${notes || "None"}
       metal_type: metalType,
       karat,
       weight_grams: Number(weightGrams || 0),
-      spot_price: Number(spotPrice || 0),
+      spot_price: spot || 0,
       melt_value: Number(meltValue || 0),
     });
 
@@ -454,7 +471,6 @@ Notes: ${notes || "None"}
 
   // Details helpers (layout-only; no changes to pricing logic)
   const purity = karat / 24;
-  const spot = Number(spotPrice);
   const pricePerGram = Number.isFinite(spot) && spot > 0 ? spot / GRAMS_PER_TROY_OUNCE : 0;
   const effectivePerGram = pricePerGram * purity;
   const purityAdjustedOz = effectivePerGram * GRAMS_PER_TROY_OUNCE;
@@ -565,9 +581,9 @@ Notes: ${notes || "None"}
               <input
                 type="number"
                 min="0"
-                step="1"
+                step="0.01"
                 className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 pr-24 text-sm outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400"
-                placeholder="e.g. 2400"
+                placeholder={spotLoading ? "Loading live price…" : "Enter spot price"}
                 value={spotPrice}
                 onChange={(e) => handleSpotChange(e.target.value)}
               />
@@ -588,9 +604,7 @@ Notes: ${notes || "None"}
                     ? `Live feed • ${spotFeed.source}${liveUpdatedPretty ? ` • ${liveUpdatedPretty}` : ""}`
                     : spotLoading
                     ? "Loading live spot…"
-                    : spotError
-                    ? "Live spot unavailable (using your input)"
-                    : "Live spot unavailable (using your input)"
+                    : "Live spot unavailable"
                   : "Manual override (won’t auto-update)"}
               </p>
 
@@ -604,8 +618,17 @@ Notes: ${notes || "None"}
                 </button>
               ) : null}
             </div>
+
+            <MetalChartsCredit className="text-[10px]" />
           </div>
         </div>
+
+        {liveUnavailable ? (
+          <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+            <span className="font-semibold">Live prices are unavailable right now.</span>{" "}
+            Enter a spot price (USD per troy oz) above to calculate, or tap Retry.
+          </div>
+        ) : null}
 
         <p className="mt-3 text-xs text-slate-400 leading-relaxed">
           Melt value is a baseline estimate from spot price × purity × weight. Real offers can be lower due to testing, refining, and buyer margin.
@@ -651,7 +674,7 @@ Notes: ${notes || "None"}
             <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
               <div className="text-[11px] text-slate-400">Market spot used</div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
-                <div className="text-lg font-semibold text-slate-100">{spot > 0 ? formatCurrencyInt(spot) : "—"}</div>
+                <div className="text-lg font-semibold text-slate-100">{spot > 0 ? formatMoney(spot) : "—"}</div>
                 <div className="text-[11px] text-slate-500 whitespace-nowrap">/ troy oz</div>
               </div>
             </div>

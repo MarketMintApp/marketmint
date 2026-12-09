@@ -3,6 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProWaitlistForm from "./components/ProWaitlistForm";
 import HomeCtas from "./components/HomeCtas";
+import MetalChartsCredit from "./components/MetalChartsCredit";
+import { getSpotOrNull } from "./lib/metalcharts";
+
+// Re-render the page at most every 5 minutes. Prices come from the shared
+// 4-hour MetalCharts cache, so this never adds upstream API calls.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Gold Melt Value Calculator | How Much Is My Gold Worth? | MarketMint",
@@ -21,9 +27,6 @@ export const metadata: Metadata = {
 type MarketSnapshot = {
   gold: number | null;
   silver: number | null;
-  sp500: number | null;
-  bitcoin: number | null;
-  asOf?: string | null;
 };
 
 function formatMoney(value: number, decimals: number) {
@@ -72,23 +75,10 @@ function OutcomeCard({
   );
 }
 
+// Reads the cached MetalCharts data directly (no HTTP round-trip to our own API).
 async function getMarketSnapshot(): Promise<MarketSnapshot> {
-  try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/api/market-snapshot`,
-      { cache: "no-store" }
-    );
-    if (!res.ok) throw new Error("snapshot fetch failed");
-    return await res.json();
-  } catch {
-    return {
-      gold: null,
-      silver: null,
-      sp500: null,
-      bitcoin: null,
-      asOf: null,
-    };
-  }
+  const spot = await getSpotOrNull();
+  return { gold: spot?.gold ?? null, silver: spot?.silver ?? null };
 }
 
 export default async function HomePage() {
@@ -135,7 +125,7 @@ export default async function HomePage() {
                 </a>
               </div>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-white/10 bg-slate-950/40 p-3">
                   <p className="text-xs text-white/60">Gold (spot)</p>
                   <p className="mt-1 text-lg font-semibold text-white">
@@ -158,30 +148,15 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-slate-950/40 p-3">
-                  <p className="text-xs text-white/60">S&amp;P 500</p>
-                  <p className="mt-1 text-lg font-semibold text-white">
-                    {snapshot.sp500 != null
-                      ? `$${Math.round(snapshot.sp500).toLocaleString("en-US")}`
-                      : "—"}
-                  </p>
-                  <p className="mt-1 text-xs text-white/50">
-                    Live prices in Prices hub
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-white/10 bg-slate-950/40 p-3">
-                  <p className="text-xs text-white/60">Bitcoin</p>
-                  <p className="mt-1 text-lg font-semibold text-white">
-                    {snapshot.bitcoin != null
-                      ? `$${Math.round(snapshot.bitcoin).toLocaleString("en-US")}`
-                      : "—"}
-                  </p>
-                  <p className="mt-1 text-xs text-white/50">
-                    Live prices in Prices hub
-                  </p>
-                </div>
               </div>
+
+              {snapshot.gold == null && snapshot.silver == null ? (
+                <p className="mt-3 text-xs text-amber-200/80">
+                  Live prices are temporarily unavailable. Please check back shortly.
+                </p>
+              ) : null}
+
+              <MetalChartsCredit className="mt-3" />
             </section>
 
             {/* Primary CTA row (keeps your existing CTAs) */}
