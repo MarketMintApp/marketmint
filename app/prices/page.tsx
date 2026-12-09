@@ -3,10 +3,23 @@ import Link from "next/link";
 import PricesHub from "./PricesHub";
 import type { Metadata } from "next";
 
+const TITLE = "Gold Price Today (Per Gram & Karat) + Silver & Platinum Spot | MarketMint";
+const DESCRIPTION =
+  "Gold price today with price per gram and by karat (10K, 14K, 18K, 22K, 24K), plus silver and platinum spot prices. See last-updated timing and calculate item melt value with the MarketMint gold calculator.";
+
 export const metadata: Metadata = {
-  title: "Gold Price Today (Per Gram & Karat) + Silver & Platinum Spot | MarketMint",
-  description:
-    "Gold price today with price per gram and by karat (10K, 14K, 18K, 22K, 24K), plus silver and platinum spot prices. See last-updated timing and calculate item melt value with the MarketMint gold calculator.",
+  // `absolute` so the layout's "%s — MarketMint" template isn't appended twice
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  // Own canonical (otherwise it inherits "/" from the root layout)
+  alternates: { canonical: "/prices" },
+  openGraph: {
+    type: "website",
+    siteName: "MarketMint",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/prices",
+  },
 };
 
 function PricesFaqSchema() {
