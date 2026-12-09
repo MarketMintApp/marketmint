@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "../lib/site";
 
 const DESCRIPTION =
   "MarketMint’s melt values and metal prices are informational estimates, not offers or professional advice. Real buyer offers may differ.";
@@ -79,8 +80,14 @@ export default function DisclaimerPage() {
           reliance on any estimates or content.
         </p>
 
-        <p className="mt-10 text-xs text-slate-500">
-          Last updated: {new Date().toISOString().slice(0, 10)}
+        <p className="mt-10 text-xs text-slate-500">Last updated: December 9, 2026</p>
+
+        <p className="mt-3 text-slate-300">
+          Questions? Email us at{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-emerald-300 hover:underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
       </div>
     </div>

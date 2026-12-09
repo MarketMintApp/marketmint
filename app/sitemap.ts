@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { path: "/", priority: 1.0, changeFreq: "daily" },
       { path: "/gold", priority: 0.9, changeFreq: "daily" },
       { path: "/prices", priority: 0.9, changeFreq: "daily" },
+      { path: "/about", priority: 0.3, changeFreq: "yearly" },
+      { path: "/contact", priority: 0.3, changeFreq: "yearly" },
       { path: "/privacy", priority: 0.2, changeFreq: "yearly" },
       { path: "/terms", priority: 0.2, changeFreq: "yearly" },
       { path: "/disclaimer", priority: 0.2, changeFreq: "yearly" },

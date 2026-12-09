@@ -96,6 +96,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* Global Footer (required for AdSense + legal) */}
         <footer className="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-400">
+          <a href="/about" className="mx-3 hover:underline">
+            About
+          </a>
+          <a href="/contact" className="mx-3 hover:underline">
+            Contact
+          </a>
           <a href="/privacy" className="mx-3 hover:underline">
             Privacy
           </a>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "../lib/site";
 
 const DESCRIPTION =
   "How MarketMint handles information: what we collect, how cookies, analytics, and advertising are used, how long data is kept, and your choices.";
@@ -65,6 +66,38 @@ export default function PrivacyPage() {
           ad personalization through Google’s ad settings and your browser
           controls.
         </p>
+        <p className="mt-3 text-slate-300">
+          Google’s use of advertising cookies enables it and its partners to
+          serve ads to you based on your visits to this and/or other websites.
+          You can opt out of personalized advertising by visiting{" "}
+          <a
+            href="https://adssettings.google.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-300 hover:underline"
+          >
+            Google Ads Settings
+          </a>{" "}
+          or{" "}
+          <a
+            href="https://www.aboutads.info"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-300 hover:underline"
+          >
+            www.aboutads.info
+          </a>
+          . Learn how Google uses information from sites that use its services at{" "}
+          <a
+            href="https://policies.google.com/technologies/partner-sites"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-300 hover:underline"
+          >
+            https://policies.google.com/technologies/partner-sites
+          </a>
+          .
+        </p>
 
         <h2 className="mt-10 text-xl font-semibold text-white">
           How We Use Information
@@ -85,6 +118,10 @@ export default function PrivacyPage() {
           information with service providers that help us operate the site
           (analytics, hosting, advertising). These providers process data under
           their own policies and/or agreements.
+        </p>
+        <p className="mt-3 text-slate-300">
+          The site is hosted by Vercel, which may keep standard server logs
+          (such as IP address and browser type) for security and operations.
         </p>
 
         <h2 className="mt-10 text-xl font-semibold text-white">
@@ -122,13 +159,14 @@ export default function PrivacyPage() {
 
         <h2 className="mt-10 text-xl font-semibold text-white">Contact</h2>
         <p className="mt-3 text-slate-300">
-          If you have questions about this policy, contact us via the site
-          contact method you provide (or add a support email when ready).
+          If you have questions about this policy, email us at{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-emerald-300 hover:underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
 
-        <p className="mt-10 text-xs text-slate-500">
-          Last updated: {new Date().toISOString().slice(0, 10)}
-        </p>
+        <p className="mt-10 text-xs text-slate-500">Last updated: December 9, 2026</p>
       </div>
     </div>
   );

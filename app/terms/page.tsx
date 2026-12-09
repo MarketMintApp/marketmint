@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "../lib/site";
 
 const DESCRIPTION =
   "The terms for using MarketMint’s gold melt value calculator and live metal prices, including acceptable use, estimates, ads, and limitation of liability.";
@@ -71,7 +72,7 @@ export default function TermsPage() {
         </h2>
         <p className="mt-3 text-slate-300">
           The Site may integrate or reference third-party services (e.g.,
-          analytics, advertising, payment processors). MarketMint is not
+          analytics, advertising). MarketMint is not
           responsible for third-party services and your use of them is governed
           by their terms and policies.
         </p>
@@ -86,16 +87,7 @@ export default function TermsPage() {
         </p>
 
         <h2 className="mt-10 text-xl font-semibold text-white">
-          7) Paid Features (Future)
-        </h2>
-        <p className="mt-3 text-slate-300">
-          MarketMint may introduce paid features in the future (for example,
-          exports or premium tools). Any paid feature will be described at the
-          time of purchase and may be subject to additional terms.
-        </p>
-
-        <h2 className="mt-10 text-xl font-semibold text-white">
-          8) Intellectual Property
+          7) Intellectual Property
         </h2>
         <p className="mt-3 text-slate-300">
           The Site, including text, design, and code, is owned by MarketMint or
@@ -105,7 +97,7 @@ export default function TermsPage() {
         </p>
 
         <h2 className="mt-10 text-xl font-semibold text-white">
-          9) Limitation of Liability
+          8) Limitation of Liability
         </h2>
         <p className="mt-3 text-slate-300">
           To the maximum extent permitted by law, MarketMint and its operators
@@ -115,7 +107,7 @@ export default function TermsPage() {
         </p>
 
         <h2 className="mt-10 text-xl font-semibold text-white">
-          10) Changes & Termination
+          9) Changes & Termination
         </h2>
         <p className="mt-3 text-slate-300">
           We may update the Site and these Terms from time to time. Continued use
@@ -124,7 +116,7 @@ export default function TermsPage() {
         </p>
 
         <h2 className="mt-10 text-xl font-semibold text-white">
-          11) Governing Law
+          10) Governing Law
         </h2>
         <p className="mt-3 text-slate-300">
           These Terms are governed by the laws of the jurisdiction where the
@@ -133,13 +125,14 @@ export default function TermsPage() {
 
         <h2 className="mt-10 text-xl font-semibold text-white">Contact</h2>
         <p className="mt-3 text-slate-300">
-          Questions? Reach out via the contact method you provide on the Site
-          (or add a support email when ready).
+          Questions? Email us at{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-emerald-300 hover:underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
 
-        <p className="mt-10 text-xs text-slate-500">
-          Last updated: {new Date().toISOString().slice(0, 10)}
-        </p>
+        <p className="mt-10 text-xs text-slate-500">Last updated: December 9, 2026</p>
       </div>
     </div>
   );
