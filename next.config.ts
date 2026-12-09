@@ -14,6 +14,10 @@ const REMOVED_ROUTES: Array<[source: string, destination: string]> = [
 ];
 
 const nextConfig: NextConfig = {
+  // Treat every user agent as "HTML-limited": metadata (title, canonical,
+  // verification, OG) is always rendered in <head> of the server HTML, even on
+  // per-request pages, instead of being streamed into <body>.
+  htmlLimitedBots: /.*/,
   async redirects() {
     return REMOVED_ROUTES.map(([source, destination]) => ({
       source,
