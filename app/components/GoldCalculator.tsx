@@ -10,6 +10,8 @@ type GoldCalculatorProps = {
   showHeading?: boolean;
   /** Server-rendered live prices (from getSpotForPage), so every page shows the same snapshot. */
   initialSpot?: SpotResponse | null;
+  /** Gold karat to start on (from /gold?karat=); defaults to 14. */
+  initialKarat?: number;
 };
 
 const METAL_OPTIONS = [
@@ -114,9 +116,9 @@ function findOptionLabel(options: { label: string; value: number }[], value: num
   return hit?.label ?? null;
 }
 
-export default function GoldCalculator({ showHeading = false, initialSpot = null }: GoldCalculatorProps) {
+export default function GoldCalculator({ showHeading = false, initialSpot = null, initialKarat = 14 }: GoldCalculatorProps) {
   const [metalType, setMetalType] = useState<string>("gold");
-  const [karat, setKarat] = useState<number>(14);
+  const [karat, setKarat] = useState<number>(initialKarat);
   const [weightGrams, setWeightGrams] = useState<string>("");
 
   // Spot price input remains a string. Starts from the server-rendered live

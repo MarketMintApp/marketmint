@@ -2,6 +2,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "./lib/site";
 import { GUIDES, guidePath } from "./guides/guides-data";
+import { KARAT_PAGES, karatPagePath } from "./prices/karat-pages";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE_URL;
@@ -12,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { path: "/", priority: 1.0, changeFreq: "daily" },
       { path: "/gold", priority: 0.9, changeFreq: "daily" },
       { path: "/prices", priority: 0.9, changeFreq: "daily" },
+      ...KARAT_PAGES.map((p) => ({ path: karatPagePath(p), priority: 0.8, changeFreq: "daily" as const })),
       { path: "/guides", priority: 0.7, changeFreq: "monthly" },
       ...GUIDES.map((g) => ({ path: guidePath(g), priority: 0.6, changeFreq: "monthly" as const })),
       { path: "/about", priority: 0.3, changeFreq: "yearly" },

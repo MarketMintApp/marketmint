@@ -1,5 +1,5 @@
 // app/guides/karat-purity-chart/page.tsx  (Guide 2)
-import { B, Ext, GuidePage, guideMetadata, H2, P, Table, Tip, UL } from "../guide-ui";
+import { B, Ext, GuidePage, guideMetadata, H2, Int, P, Table, Tip, UL } from "../guide-ui";
 
 const SLUG = "karat-purity-chart";
 export const metadata = guideMetadata(SLUG);
@@ -15,11 +15,11 @@ export default function Page() {
       <Table
         head={["Karat", "Gold content", "Purity (decimal)", "Common stamps", "Where you see it"]}
         rows={[
-          ["24K", "99.9%", "0.999", "24K, 999", "Bullion bars and coins"],
-          ["22K", "91.7%", "0.917", "22K, 916", "Gold coins, South Asian jewelry"],
-          ["18K", "75.0%", "0.750", "18K, 750", "Fine and European jewelry"],
-          ["14K", "58.3%", "0.583", "14K, 585", "Most US jewelry"],
-          ["10K", "41.7%", "0.417", "10K, 417", "Class rings, budget jewelry"],
+          [<Int key="24k" href="/prices/24k-gold">24K</Int>, "99.9%", "0.999", "24K, 999", "Bullion bars and coins"],
+          [<Int key="22k" href="/prices/22k-gold">22K</Int>, "91.7%", "0.917", "22K, 916", "Gold coins, South Asian jewelry"],
+          [<Int key="18k" href="/prices/18k-gold">18K</Int>, "75.0%", "0.750", "18K, 750", "Fine and European jewelry"],
+          [<Int key="14k" href="/prices/14k-gold">14K</Int>, "58.3%", "0.583", "14K, 585", "Most US jewelry"],
+          [<Int key="10k" href="/prices/10k-gold">10K</Int>, "41.7%", "0.417", "10K, 417", "Class rings, budget jewelry"],
           ["9K", "37.5%", "0.375", "9K, 375", "UK and older European jewelry"],
         ]}
       />

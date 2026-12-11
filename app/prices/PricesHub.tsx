@@ -25,19 +25,20 @@ type PurityRow = {
   label: string; // e.g., "14K", ".925", ".950"
   purity: number; // fraction 0-1
   note?: string;
+  href?: string; // its own price page (app/prices/[slug]), if there is one
 };
 
 const PURITIES: PurityRow[] = [
-  { metal: "gold", label: "10K", purity: 10 / 24, note: "Common jewelry karat" },
-  { metal: "gold", label: "14K", purity: 14 / 24, note: "Most common US jewelry karat" },
-  { metal: "gold", label: "18K", purity: 18 / 24, note: "Higher purity jewelry" },
-  { metal: "gold", label: "22K", purity: 22 / 24, note: "High purity jewelry" },
-  { metal: "gold", label: "24K (pure)", purity: 1, note: "Pure gold (soft)" },
+  { metal: "gold", label: "10K", purity: 10 / 24, note: "Common jewelry karat", href: "/prices/10k-gold" },
+  { metal: "gold", label: "14K", purity: 14 / 24, note: "Most common US jewelry karat", href: "/prices/14k-gold" },
+  { metal: "gold", label: "18K", purity: 18 / 24, note: "Higher purity jewelry", href: "/prices/18k-gold" },
+  { metal: "gold", label: "22K", purity: 22 / 24, note: "High purity jewelry", href: "/prices/22k-gold" },
+  { metal: "gold", label: "24K (pure)", purity: 1, note: "Pure gold (soft)", href: "/prices/24k-gold" },
 
-  { metal: "silver", label: ".925 (sterling)", purity: 0.925, note: "Sterling silver" },
+  { metal: "silver", label: ".925 (sterling)", purity: 0.925, note: "Sterling silver", href: "/prices/sterling-silver" },
   { metal: "silver", label: ".999 (fine)", purity: 0.999, note: "Fine silver" },
 
-  { metal: "platinum", label: ".950", purity: 0.95, note: "Common jewelry platinum" },
+  { metal: "platinum", label: ".950", purity: 0.95, note: "Common jewelry platinum", href: "/prices/platinum-950" },
   { metal: "platinum", label: ".999 (fine)", purity: 0.999, note: "Fine platinum" },
 ];
 
@@ -262,7 +263,15 @@ export default function PricesHub({ initialSpot = null }: { initialSpot?: SpotRe
                   <td className="py-3 px-4 font-medium text-slate-100">
                     {metalLabel(r.metal)}
                   </td>
-                  <td className="py-3 px-4 text-slate-200">{r.label}</td>
+                  <td className="py-3 px-4 text-slate-200">
+                    {r.href ? (
+                      <Link href={r.href} className="text-emerald-300 hover:underline">
+                        {r.label}
+                      </Link>
+                    ) : (
+                      r.label
+                    )}
+                  </td>
                   <td className="py-3 px-4 text-slate-100">
                     {r.spot > 0 ? formatMoney(r.perGram) : "—"}
                   </td>

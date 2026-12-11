@@ -104,8 +104,15 @@ function GoldStructuredData() {
   );
 }
 
-export default async function GoldCalculatorPage() {
+export default async function GoldCalculatorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ karat?: string | string[] }>;
+}) {
   const spot = await getSpotForPage();
+  // ?karat=10|14|18|22|24 preselects the karat (linked from /prices/<karat>-gold)
+  const karatParam = Number((await searchParams).karat);
+  const initialKarat = [10, 14, 18, 22, 24].includes(karatParam) ? karatParam : undefined;
 
   return (
     <>
@@ -140,7 +147,7 @@ export default async function GoldCalculatorPage() {
 
           {/* CALCULATOR CARD */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3">
-            <GoldCalculator initialSpot={spot} />
+            <GoldCalculator initialSpot={spot} initialKarat={initialKarat} />
           </section>
 
           {/* EDUCATION BLOCK */}
