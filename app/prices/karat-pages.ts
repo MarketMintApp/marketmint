@@ -54,7 +54,7 @@ export const KARAT_PAGES: KaratPage[] = [
       },
       {
         q: "How do I value a 10K class ring?",
-        a: "Weigh it on a gram scale and find the closest weight in the table above. Class rings usually have a stone, and buyers deduct for it, so only the gold weight counts.",
+        a: "Weigh it on a gram scale and find the closest weight in the table above. Class rings often have a stone, and buyers deduct for it, so only the gold weight counts.",
       },
     ],
   },
@@ -73,7 +73,7 @@ export const KARAT_PAGES: KaratPage[] = [
     faq: [
       {
         q: "Why does my 14K ring say 585?",
-        a: "That’s the European way of writing 14K: 585 parts gold per thousand. Either stamp means the same purity for melt value.",
+        a: "That’s the European way of writing 14K: 585 parts gold per thousand, or 58.5%. It’s a hair above 14/24 (58.3%), which is what this page uses, so the difference in melt value is tiny.",
       },
       {
         q: "How much is a 14K gold chain worth?",

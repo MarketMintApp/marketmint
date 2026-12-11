@@ -92,6 +92,8 @@ export default async function KaratPricePage({ params }: Props) {
   const purityPct = `${(page.purity * 100).toFixed(1)}%`;
 
   // /gold preselects the karat from ?karat= (10, 14, 18, 22 or 24).
+  // The 75–90% offer band is for gold; silver/platinum offers vary more.
+  const showOffers = page.metal === "gold";
   const calculatorHref = page.metal === "gold" ? `/gold?karat=${Math.round(page.purity * 24)}` : null;
   const guides = GUIDES_BY_METAL[page.metal].map(guideBySlug);
   const others = KARAT_PAGES.filter((p) => p.slug !== page.slug);
@@ -162,8 +164,9 @@ export default async function KaratPricePage({ params }: Props) {
         <section className="rounded-2xl border border-slate-800 bg-slate-950 p-5">
           <h2 className="text-lg font-semibold text-slate-50">What’s my piece worth?</h2>
           <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-            Melt value of {page.label} at common weights, and a typical buyer offer at 75–90% of melt (the
-            same range our calculator uses). Weigh only the metal: stones and non-metal parts don’t count.
+            Melt value of {page.label} at common weights
+            {showOffers ? ", and a typical buyer offer at 75–90% of melt (the same range our calculator uses)" : ""}.
+            Weigh only the metal: stones and non-metal parts don’t count.
           </p>
 
           <div className="mt-4 overflow-x-auto rounded-xl border border-slate-800">
@@ -176,9 +179,11 @@ export default async function KaratPricePage({ params }: Props) {
                   <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">
                     Melt value
                   </th>
-                  <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">
-                    Typical buyer offer (75–90%)
-                  </th>
+                  {showOffers ? (
+                    <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">
+                      Typical buyer offer (75–90%)
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800 bg-slate-950">
@@ -191,15 +196,24 @@ export default async function KaratPricePage({ params }: Props) {
                         {w.detail ? <span className="ml-1 text-xs font-normal text-slate-400">({w.detail})</span> : null}
                       </th>
                       <td className="whitespace-nowrap px-4 py-3 text-slate-100">{show(melt)}</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-300">
-                        {melt != null ? `${formatMoney(melt * OFFER_LOW)} – ${formatMoney(melt * OFFER_HIGH)}` : "—"}
-                      </td>
+                      {showOffers ? (
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-300">
+                          {melt != null ? `${formatMoney(melt * OFFER_LOW)} – ${formatMoney(melt * OFFER_HIGH)}` : "—"}
+                        </td>
+                      ) : null}
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
+
+          {showOffers ? null : (
+            <p className="mt-3 text-xs text-slate-400 leading-relaxed">
+              Buyer offers for silver and platinum vary more than for gold. Get quotes from a few buyers and
+              compare them to the melt value above.
+            </p>
+          )}
         </section>
 
         {/* ABOUT + FAQ */}

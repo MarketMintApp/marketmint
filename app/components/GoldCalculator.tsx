@@ -22,13 +22,14 @@ const METAL_OPTIONS = [
 
 const GRAMS_PER_TROY_OUNCE = 31.1035;
 
-// Gold uses true karat labels
+// Gold uses true karat labels. 24K is treated as 99.9% (999 fine), like the
+// karat chart and /prices, so it's stored as karat-equivalent 0.999 * 24.
 const GOLD_PURITY_OPTIONS = [
   { label: "10K", value: 10 },
   { label: "14K", value: 14 },
   { label: "18K", value: 18 },
   { label: "22K", value: 22 },
-  { label: "24K", value: 24 },
+  { label: "24K", value: 0.999 * 24 }, // 23.976
 ];
 
 // Silver/platinum use “purity” options, stored as karat-equivalent (purity * 24)
@@ -118,7 +119,10 @@ function findOptionLabel(options: { label: string; value: number }[], value: num
 
 export default function GoldCalculator({ showHeading = false, initialSpot = null, initialKarat = 14 }: GoldCalculatorProps) {
   const [metalType, setMetalType] = useState<string>("gold");
-  const [karat, setKarat] = useState<number>(initialKarat);
+  // ?karat=24 → the 24K option's value (23.976); unknown values fall back to 14K
+  const [karat, setKarat] = useState<number>(
+    () => GOLD_PURITY_OPTIONS.find((o) => o.label === `${initialKarat}K`)?.value ?? 14
+  );
   const [weightGrams, setWeightGrams] = useState<string>("");
 
   // Spot price input remains a string. Starts from the server-rendered live
@@ -255,10 +259,10 @@ export default function GoldCalculator({ showHeading = false, initialSpot = null
   async function handleCopy() {
     if (!canCopy) return;
 
+    // Option label first, so 24K (stored as 23.976) copies as "24K"
     const purityText =
-      metalType === "gold"
-        ? `${karat}K`
-        : findOptionLabel(purityOptions, karat) ?? `${(karat / 24).toFixed(3)} purity`;
+      findOptionLabel(purityOptions, karat) ??
+      (metalType === "gold" ? `${karat}K` : `${(karat / 24).toFixed(3)} purity`);
 
     const spotPretty = Number.isFinite(spot) && spot > 0 ? formatMoney(spot) : `$${spotPrice}`;
 
